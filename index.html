@@ -1110,9 +1110,9 @@
           </div>
 
           <!-- QR KÓD BOX -->
-          <div class="bg-white p-1.5 geo-box-sm shrink-0 flex flex-col items-center">
-            <canvas id="share-card-qr-canvas" width="84" height="84" class="w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] block"></canvas>
-            <span class="text-[7px] font-black uppercase tracking-wider text-obsidian mt-0.5">NASKENUJ</span>
+          <div class="bg-white p-2 geo-box-sm shrink-0 flex flex-col items-center">
+            <canvas id="share-card-qr-canvas" width="360" height="360" style="image-rendering: pixelated;" class="w-[104px] h-[104px] sm:w-[116px] sm:h-[116px] block"></canvas>
+            <span class="text-[8px] font-black uppercase tracking-wider text-obsidian mt-1">NASKENUJ</span>
           </div>
         </div>
 
@@ -4098,45 +4098,48 @@
     let activeShareCardUrl = '';
 
     function encodeShareCardUrl(athlete) {
-      const prsObj = athlete.prs || {};
-      const extraPrs = Object.entries(prsObj)
-        .filter(([k, v]) => !['Bench Press', 'Dřep s činkou', 'Mrtvý tah'].includes(k) && Number(v) > 0)
-        .sort((a, b) => Number(b[1]) - Number(a[1]))
-        .slice(0, 2);
+      const baseUrl = window.location.href.split('#')[0];
+      const uid = athlete.id || athlete.uid || '';
+      if (uid && !uid.startsWith('seed-') && uid !== 'demo-user') {
+        return `${baseUrl}#u=${encodeURIComponent(uid)}`;
+      }
 
+      const prsObj = athlete.prs || {};
       const payload = {
-        id: athlete.id || athlete.uid || '',
         n: athlete.nickname || 'GymBro',
         a: isPhotoAvatar(athlete.avatar) ? (athlete.emojiFallback || '🦍') : (athlete.avatar || '🦍'),
         bw: Number(athlete.bodyWeight) || 80,
         t: athlete.tier || 'Pokročilý',
         r: athlete.regimeId || 'bulking',
-        v: Math.round(Number(athlete.totalVolume) || 0),
-        w: Number(athlete.totalWorkouts) || 0,
-        s: Number(athlete.streakDays) || 0,
-        sc: Number(athlete.avgScore) || 85,
-        pr: Number(athlete.prCount) || 0,
-        mp: Number(athlete.monthlyProgress) || 0,
         b3: [
           Number(prsObj['Bench Press']) || 0,
           Number(prsObj['Dřep s činkou']) || 0,
           Number(prsObj['Mrtvý tah']) || 0
-        ],
-        ex: extraPrs
+        ]
       };
+      if (uid) payload.id = uid;
+      if (Number(athlete.totalVolume) > 0) payload.v = Math.round(Number(athlete.totalVolume));
+      if (Number(athlete.totalWorkouts) > 0) payload.w = Number(athlete.totalWorkouts);
+      if (Number(athlete.streakDays) > 0) payload.s = Number(athlete.streakDays);
 
       const jsonStr = JSON.stringify(payload);
       const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
         .replace(/\+/g, '-')
         .replace(/\//g, '_')
         .replace(/=+$/, '');
-      const baseUrl = window.location.href.split('#')[0];
       return `${baseUrl}#bro=${b64}`;
     }
 
     function decodeShareCardPayload(hashStr) {
       try {
-        if (!hashStr || !hashStr.startsWith('#bro=')) return null;
+        if (!hashStr) return null;
+        if (hashStr.startsWith('#u=')) {
+          const uid = decodeURIComponent(hashStr.slice(3)).trim();
+          if (!uid) return null;
+          const found = publicLeaderboardData.find(u => u.id === uid);
+          return found ? { ...found } : { id: uid, nickname: 'GymBro', avatar: '🦍', bodyWeight: 80, tier: 'Pokročilý', regimeId: 'bulking', prs: {} };
+        }
+        if (!hashStr.startsWith('#bro=')) return null;
         let b64 = hashStr.slice(5).replace(/-/g, '+').replace(/_/g, '/');
         while (b64.length % 4) b64 += '=';
         const jsonStr = decodeURIComponent(escape(atob(b64)));
@@ -4175,26 +4178,31 @@
       if (!canvasEl) return;
       const ctx = canvasEl.getContext('2d');
       const size = canvasEl.width;
+      ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, size, size);
 
       if (typeof window.qrcode === 'function') {
         try {
-          const qr = window.qrcode(0, 'M');
+          const qr = window.qrcode(0, 'L');
           qr.addData(text);
           qr.make();
           const count = qr.getModuleCount();
-          const pad = 4;
-          const cellSize = (size - pad * 2) / count;
-          ctx.fillStyle = '#08080a';
+          const quietModules = 4;
+          const totalModules = count + quietModules * 2;
+          const cellPx = Math.max(2, Math.floor(size / totalModules));
+          const qrPixelSize = cellPx * count;
+          const offset = Math.floor((size - qrPixelSize) / 2);
+
+          ctx.fillStyle = '#000000';
           for (let r = 0; r < count; r++) {
             for (let c = 0; c < count; c++) {
               if (qr.isDark(r, c)) {
                 ctx.fillRect(
-                  Math.floor(pad + c * cellSize),
-                  Math.floor(pad + r * cellSize),
-                  Math.ceil(cellSize),
-                  Math.ceil(cellSize)
+                  offset + c * cellPx,
+                  offset + r * cellPx,
+                  cellPx,
+                  cellPx
                 );
               }
             }
@@ -4203,8 +4211,8 @@
         } catch (e) {}
       }
 
-      ctx.fillStyle = '#08080a';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('BEGYMBRO QR', size / 2, size / 2);
     }
@@ -4535,10 +4543,13 @@
       ctx.fillRect(qrX - 14, qrY - 14, qrBoxSize + 28, qrBoxSize + 56);
 
       const tempQrCanvas = document.createElement('canvas');
-      tempQrCanvas.width = qrBoxSize;
-      tempQrCanvas.height = qrBoxSize;
+      tempQrCanvas.width = 440;
+      tempQrCanvas.height = 440;
       drawQrOnCanvas(tempQrCanvas, activeShareCardUrl);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(tempQrCanvas, qrX, qrY, qrBoxSize, qrBoxSize);
+      ctx.restore();
 
       ctx.fillStyle = '#08080a';
       ctx.font = '900 18px Inter, sans-serif';
@@ -4598,7 +4609,7 @@
 
     window.closeSharedCardViewer = function() {
       document.getElementById('shared-card-viewer-modal').classList.add('hidden');
-      if (window.location.hash.startsWith('#bro=')) {
+      if (window.location.hash.startsWith('#bro=') || window.location.hash.startsWith('#u=')) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     };
@@ -4614,14 +4625,24 @@
 
       const initialHash = window.location.hash;
       const sharedCardFromUrl = decodeShareCardPayload(initialHash);
-      if (sharedCardFromUrl) {
+      if (sharedCardFromUrl && !initialHash.startsWith('#u=')) {
         renderSharedCardViewer(sharedCardFromUrl);
       }
 
       const cfg = getFirebaseConfigObject();
       if (cfg) {
         await initFirebaseOnline(cfg);
-        if (sharedCardFromUrl) {
+        if (initialHash.startsWith('#u=') && db) {
+          const sharedUid = decodeURIComponent(initialHash.slice(3)).trim();
+          if (sharedUid) {
+            try {
+              const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', sharedUid));
+              if (snap.exists()) {
+                renderSharedCardViewer({ id: snap.id, ...snap.data() });
+              }
+            } catch (e) {}
+          }
+        } else if (sharedCardFromUrl) {
           renderSharedCardViewer(sharedCardFromUrl);
         }
       }
