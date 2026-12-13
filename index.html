@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>BeGymBro | Vícekategoriální Žebříček, Trénink & Analytika</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -433,7 +434,7 @@
         <div id="user-overview-view" class="hidden space-y-5">
           <div class="geo-card fluid-card-pad border-l-4 border-l-crimson flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3.5">
-              <div id="ov-user-avatar" class="w-14 h-14 geo-hex bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-2xl shrink-0 red-glow">🦍</div>
+              <div id="ov-user-avatar" class="w-14 h-14 geo-hex overflow-hidden bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-2xl shrink-0 red-glow">🦍</div>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <h1 id="ov-user-greeting" class="font-sport fluid-h1 font-bold uppercase text-white">Vítej zpět, Železný Honza</h1>
@@ -445,9 +446,14 @@
               </div>
             </div>
 
-            <button type="button" onclick="window.navigateTo('workout')" class="geo-btn px-5 py-3.5 bg-crimson hover:bg-crimsonDeep text-white font-black text-xs uppercase tracking-widest red-glow transition shrink-0 self-start sm:self-center">
-              + Nový trénink
-            </button>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 self-start sm:self-center">
+              <button type="button" onclick="window.openShareProfileCardModal()" class="geo-btn px-3.5 py-3.5 bg-slateCard hover:bg-white/10 border border-steelLine hover:border-crimson text-white font-black text-xs uppercase tracking-wider transition">
+                🪪 Karta & QR
+              </button>
+              <button type="button" onclick="window.navigateTo('workout')" class="geo-btn px-5 py-3.5 bg-crimson hover:bg-crimsonDeep text-white font-black text-xs uppercase tracking-widest red-glow transition">
+                + Nový trénink
+              </button>
+            </div>
           </div>
 
           <!-- 4 osobní KPI karty -->
@@ -826,13 +832,34 @@
 
           <div class="lg:col-span-5 space-y-4">
             <form onsubmit="window.saveProfileSettings(event)" class="geo-card fluid-card-pad space-y-4">
-              <div class="border-b border-steelLine pb-2.5">
-                <span class="text-[10px] font-black uppercase tracking-widest text-crimson">Nastavení cvičence</span>
-                <h3 class="font-sport fluid-h2 font-bold uppercase text-white">Profil, Divize & Big 3</h3>
+              <div class="flex items-center justify-between gap-2 border-b border-steelLine pb-2.5">
+                <div>
+                  <span class="text-[10px] font-black uppercase tracking-widest text-crimson">Nastavení cvičence</span>
+                  <h3 class="font-sport fluid-h2 font-bold uppercase text-white">Profil, Divize & Big 3</h3>
+                </div>
+                <button type="button" onclick="window.openShareProfileCardModal()" class="geo-btn px-2.5 py-1.5 bg-slateCard hover:bg-crimson border border-steelLine hover:border-crimson text-[10px] font-black uppercase tracking-wider text-white transition shrink-0">
+                  🪪 Sdílet kartu (QR)
+                </button>
               </div>
 
-              <div>
-                <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Avatar</label>
+              <div class="space-y-2.5">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Profilová fotka nebo Avatar</label>
+                <div class="flex items-center gap-3 bg-obsidian p-3 border border-steelLine geo-box-sm">
+                  <div id="prof-avatar-preview" class="w-16 h-16 geo-hex overflow-hidden bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-3xl shrink-0 red-glow">🦍</div>
+                  <div class="flex-1 min-w-0 space-y-1.5">
+                    <input type="file" id="prof-photo-file-input" accept="image/*" onchange="window.handleProfilePhotoUpload(event)" class="hidden" />
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="document.getElementById('prof-photo-file-input').click()" class="geo-btn px-3 py-1.5 bg-crimson hover:bg-crimsonDeep text-white font-black text-[10px] uppercase tracking-wider transition">
+                        📷 Nahrát vlastní fotku
+                      </button>
+                      <button type="button" id="prof-remove-photo-btn" onclick="window.removeCustomProfilePhoto()" class="hidden geo-btn px-2.5 py-1.5 bg-slateCard hover:bg-white/10 border border-steelLine text-zinc-300 font-black text-[10px] uppercase tracking-wider transition">
+                        ✕ Smazat fotku
+                      </button>
+                    </div>
+                    <p class="text-[10px] text-zinc-400 leading-snug">Fotka se automaticky ořízne do šestiúhelníku a zobrazí v žebříčku i na sdílené kartě.</p>
+                  </div>
+                </div>
+
                 <div class="grid grid-cols-6 gap-2">
                   <button type="button" onclick="window.selectProfileAvatar('💪')" data-av="💪" class="prof-av-btn py-2 geo-hex bg-obsidian border border-steelLine text-xl">💪</button>
                   <button type="button" onclick="window.selectProfileAvatar('🦍')" data-av="🦍" class="prof-av-btn py-2 geo-hex bg-crimson text-xl">🦍</button>
@@ -1012,7 +1039,7 @@
     <div class="geo-card w-full max-w-[600px] p-4 sm:p-6 space-y-4 border border-steelLine shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3 border-b border-steelLine pb-3.5">
         <div class="flex items-center gap-3">
-          <div id="ath-modal-avatar" class="w-14 h-14 geo-hex bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-2xl shrink-0 red-glow">🦍</div>
+          <div id="ath-modal-avatar" class="w-14 h-14 geo-hex overflow-hidden bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-2xl shrink-0 red-glow">🦍</div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="ath-modal-nickname" class="font-sport fluid-h1 font-bold uppercase text-white">Přezdívka</h3>
@@ -1042,9 +1069,169 @@
         <div id="ath-modal-comparison" class="space-y-1.5"></div>
       </div>
 
-      <button type="button" onclick="window.closeAthleteModal()" class="w-full py-3 geo-btn bg-crimson hover:bg-crimsonDeep text-white font-black text-xs uppercase tracking-wider transition">
-        Zavřít kartu atleta
-      </button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" id="ath-modal-share-btn" onclick="window.openShareCardForCurrentAthlete()" class="py-3 geo-btn bg-slateCard hover:bg-white/10 border border-steelLine text-white font-black text-xs uppercase tracking-wider transition">
+          🪪 Sdílet kartu (QR / Odkaz)
+        </button>
+        <button type="button" onclick="window.closeAthleteModal()" class="py-3 geo-btn bg-crimson hover:bg-crimsonDeep text-white font-black text-xs uppercase tracking-wider transition">
+          Zavřít kartu atleta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODÁL: SDÍLENÍ KARTY PROFILU (QR KÓD, ODKAZ, STAŽENÍ PNG)                 -->
+  <!-- ========================================================================= -->
+  <div id="share-profile-card-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="geo-card w-full max-w-[600px] p-4 sm:p-6 space-y-4 border border-steelLine shadow-2xl max-h-[94vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-steelLine pb-3">
+        <div>
+          <span class="px-2 py-0.5 bg-crimson text-white text-[9px] font-black uppercase tracking-widest">BEGYMBRO ATHLETE PASS</span>
+          <h3 class="font-sport fluid-h2 font-bold uppercase text-white mt-1">Karta profilu & Sdílení</h3>
+        </div>
+        <button type="button" onclick="window.closeShareProfileCardModal()" class="w-8 h-8 geo-box-sm bg-obsidian border border-steelLine text-zinc-300 hover:text-white hover:border-crimson flex items-center justify-center font-black">✕</button>
+      </div>
+
+      <!-- VIZUÁLNÍ KARTA PROFILU -->
+      <div id="share-card-visual-preview" class="bg-obsidian border-2 border-crimson/80 geo-box-sm p-4 sm:p-5 space-y-4 relative overflow-hidden">
+        <!-- Horní hlavička karty -->
+        <div class="flex items-center justify-between gap-3 border-b border-steelLine pb-3.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="scard-avatar" class="w-16 h-16 geo-hex overflow-hidden bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-3xl shrink-0 red-glow">🦍</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-sport text-xs font-bold tracking-widest text-crimson uppercase">BEGYM<span class="text-white">BRO</span></span>
+                <span id="scard-tier" class="px-1.5 py-0.2 bg-crimson text-white text-[9px] font-black uppercase">POKROČILÝ</span>
+              </div>
+              <h4 id="scard-nickname" class="font-sport text-xl sm:text-2xl font-bold uppercase text-white truncate mt-0.5">Železný Honza</h4>
+              <p id="scard-meta" class="text-[11px] text-zinc-400 font-semibold">84 kg • 75–90 kg • 📈 NABÍRÁNÍ</p>
+            </div>
+          </div>
+
+          <!-- QR KÓD BOX -->
+          <div class="bg-white p-1.5 geo-box-sm shrink-0 flex flex-col items-center">
+            <canvas id="share-card-qr-canvas" width="84" height="84" class="w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] block"></canvas>
+            <span class="text-[7px] font-black uppercase tracking-wider text-obsidian mt-0.5">NASKENUJ</span>
+          </div>
+        </div>
+
+        <!-- 3 HLAVNÍ INDEXY SÍLY -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-graphite p-2.5 border border-steelLine geo-box-sm text-center">
+            <span class="block text-[9px] font-black uppercase text-zinc-400">Big 3 Total</span>
+            <span id="scard-big3" class="font-sport text-base sm:text-lg font-bold text-white mt-0.5 block">0 kg</span>
+          </div>
+          <div class="bg-graphite p-2.5 border border-crimson/70 geo-box-sm text-center">
+            <span class="block text-[9px] font-black uppercase text-crimson">Poměr ×BW</span>
+            <span id="scard-bwratio" class="font-sport text-base sm:text-lg font-bold text-crimson mt-0.5 block">0.00×</span>
+          </div>
+          <div class="bg-graphite p-2.5 border border-steelLine geo-box-sm text-center">
+            <span class="block text-[9px] font-black uppercase text-zinc-400">DOTS Index</span>
+            <span id="scard-dots" class="font-sport text-base sm:text-lg font-bold text-white mt-0.5 block">0 b.</span>
+          </div>
+        </div>
+
+        <!-- NEJLEPŠÍ VÝKONY (PRs) -->
+        <div class="space-y-1.5">
+          <span class="block text-[9px] font-black uppercase tracking-widest text-crimson">🏆 Nejlepší výkony (Osobní rekordy)</span>
+          <div id="scard-prs-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- KARIÉRNÍ STATISTIKY -->
+        <div class="grid grid-cols-4 gap-1.5 bg-graphite p-2.5 border border-steelLine geo-box-sm text-center">
+          <div>
+            <span class="block text-[8px] font-black uppercase text-zinc-400">Tonáž</span>
+            <span id="scard-volume" class="font-sport text-xs sm:text-sm font-bold text-white">0 t</span>
+          </div>
+          <div>
+            <span class="block text-[8px] font-black uppercase text-zinc-400">Tréninky</span>
+            <span id="scard-workouts" class="font-sport text-xs sm:text-sm font-bold text-white">0</span>
+          </div>
+          <div>
+            <span class="block text-[8px] font-black uppercase text-zinc-400">Streak</span>
+            <span id="scard-streak" class="font-sport text-xs sm:text-sm font-bold text-crimson">0 d</span>
+          </div>
+          <div>
+            <span class="block text-[8px] font-black uppercase text-zinc-400">Pořadí ×BW</span>
+            <span id="scard-rank" class="font-sport text-xs sm:text-sm font-bold text-white">#1</span>
+          </div>
+        </div>
+
+        <!-- ODZNAKY -->
+        <div id="scard-badges" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- ODKAZ KE SDÍLENÍ -->
+      <div class="space-y-1.5">
+        <label class="block text-[9px] font-black uppercase tracking-widest text-zinc-400">Přímý sdílecí odkaz na tuto kartu:</label>
+        <div class="flex gap-1.5">
+          <input id="share-card-url-input" type="text" readonly onclick="this.select()" class="flex-1 bg-obsidian border border-steelLine px-3 py-2 text-[11px] font-mono text-zinc-300 focus:outline-none focus:border-crimson" />
+          <button type="button" onclick="window.copyProfileShareLink()" class="geo-btn px-3.5 py-2 bg-white hover:bg-zinc-200 text-obsidian font-black text-[10px] uppercase tracking-wider shrink-0 transition">
+            📋 Kopírovat
+          </button>
+        </div>
+      </div>
+
+      <!-- TLAČÍTKA PRO SDÍLENÍ A STAŽENÍ -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" onclick="window.shareProfileCardNative()" class="py-3 geo-btn bg-crimson hover:bg-crimsonDeep text-white font-black text-xs uppercase tracking-wider red-glow transition">
+          📤 Sdílet kamarádům (Odkaz)
+        </button>
+        <button type="button" onclick="window.downloadProfileCardPng()" class="py-3 geo-btn bg-slateCard hover:bg-white/10 border border-steelLine text-white font-black text-xs uppercase tracking-wider transition">
+          🖼️ Stáhnout kartu jako PNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODÁL: PROHLÍŽEČ SDÍLENÉ KARTY Z ODKAZU / QR KÓDU (#bro=...)              -->
+  <!-- ========================================================================= -->
+  <div id="shared-card-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="geo-card w-full max-w-[580px] p-4 sm:p-6 space-y-4 border-2 border-crimson shadow-2xl max-h-[94vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-steelLine pb-3.5">
+        <div class="flex items-center gap-3">
+          <div id="sview-avatar" class="w-16 h-16 geo-hex overflow-hidden bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-3xl shrink-0 red-glow">🦍</div>
+          <div>
+            <span class="px-2 py-0.5 bg-crimson text-white text-[9px] font-black uppercase tracking-widest">SDÍLENÁ KARTA GYMBRÁCHA</span>
+            <h3 id="sview-nickname" class="font-sport fluid-h1 font-bold uppercase text-white mt-0.5">Přezdívka</h3>
+            <p id="sview-sub" class="text-xs text-zinc-400 font-semibold">Váha: 80 kg • Elita</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.closeSharedCardViewer()" class="w-8 h-8 geo-box-sm bg-obsidian border border-steelLine text-zinc-300 hover:text-white hover:border-crimson flex items-center justify-center font-black">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-obsidian p-3 border border-steelLine geo-box-sm text-center">
+          <span class="block text-[9px] font-black uppercase text-zinc-400">Big 3 Total</span>
+          <span id="sview-big3" class="font-sport text-lg font-bold text-white mt-0.5 block">0 kg</span>
+        </div>
+        <div class="bg-obsidian p-3 border border-crimson geo-box-sm text-center">
+          <span class="block text-[9px] font-black uppercase text-crimson">Poměr ×BW</span>
+          <span id="sview-bwratio" class="font-sport text-lg font-bold text-crimson mt-0.5 block">0.00×</span>
+        </div>
+        <div class="bg-obsidian p-3 border border-steelLine geo-box-sm text-center">
+          <span class="block text-[9px] font-black uppercase text-zinc-400">DOTS Index</span>
+          <span id="sview-dots" class="font-sport text-lg font-bold text-white mt-0.5 block">0 b.</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="block text-[9px] font-black uppercase tracking-widest text-crimson">🏆 Nejlepší výkony & Srovnání</span>
+        <div id="sview-prs-list" class="space-y-1.5"></div>
+      </div>
+
+      <div id="sview-badges" class="flex flex-wrap gap-1.5"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="window.closeSharedCardViewer(); window.navigateTo('leaderboard')" class="py-3 geo-btn bg-crimson hover:bg-crimsonDeep text-white font-black text-xs uppercase tracking-wider red-glow transition">
+          🏆 Porovnat v žebříčku →
+        </button>
+        <button type="button" onclick="window.closeSharedCardViewer()" class="py-3 geo-btn bg-slateCard hover:bg-white/10 border border-steelLine text-white font-black text-xs uppercase tracking-wider transition">
+          Vstoupit do aplikace
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1801,6 +1988,17 @@
         .replace(/"/g, '&quot;');
     }
 
+    function isPhotoAvatar(val) {
+      return typeof val === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(val);
+    }
+
+    function renderAvatarInner(val, altText = 'Avatar') {
+      if (isPhotoAvatar(val)) {
+        return `<img src="${val}" alt="${escapeHtml(altText)}" class="w-full h-full object-cover" />`;
+      }
+      return escapeHtml(val || '🦍');
+    }
+
     function showToast(msg, variant = 'red') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -1872,7 +2070,8 @@
       const subEl = document.getElementById('top-user-sub');
       const ctaEl = document.getElementById('top-primary-cta');
       if (logged) {
-        subEl.textContent = `${currentProfile.avatar} ${currentProfile.nickname} • ${reg.icon} ${reg.name}`;
+        const avatarLabel = isPhotoAvatar(currentProfile.avatar) ? '📸' : currentProfile.avatar;
+        subEl.textContent = `${avatarLabel} ${currentProfile.nickname} • ${reg.icon} ${reg.name}`;
         ctaEl.textContent = '+ Nový trénink';
         ctaEl.className = 'geo-btn px-3 py-2 bg-crimson hover:bg-crimsonDeep text-white font-black text-[10px] sm:text-xs uppercase tracking-wider transition';
         ctaEl.onclick = () => window.navigateTo('workout');
@@ -1934,7 +2133,7 @@
           const bwRatio = (getBig3Sum(currentProfile.prs) / Math.max(40, currentProfile.bodyWeight)).toFixed(2);
           railProfile.innerHTML = `
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 geo-hex bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-2xl shrink-0 red-glow">${escapeHtml(currentProfile.avatar)}</div>
+              <div class="w-12 h-12 geo-hex overflow-hidden bg-gradient-to-br from-crimson to-crimsonDeep flex items-center justify-center text-2xl shrink-0 red-glow">${renderAvatarInner(currentProfile.avatar, currentProfile.nickname)}</div>
               <div class="min-w-0">
                 <div class="font-sport text-base font-bold uppercase text-white truncate">${escapeHtml(currentProfile.nickname)}</div>
                 <span class="px-1.5 py-0.5 bg-crimson text-white text-[9px] font-black uppercase">${escapeHtml(currentProfile.tier || 'Pokročilý')} • ${currentProfile.bodyWeight} kg</span>
@@ -1950,6 +2149,9 @@
                 <span class="font-sport text-sm font-bold text-white">${currentProfile.streakDays || 0} dní</span>
               </div>
             </div>
+            <button type="button" onclick="window.openShareProfileCardModal()" class="w-full py-2 geo-btn bg-obsidian hover:bg-crimson border border-steelLine hover:border-crimson text-[10px] font-black uppercase tracking-wider text-white transition">
+              🪪 Karta profilu & QR kód
+            </button>
           `;
           railRegime.innerHTML = `
             <span class="text-[9px] font-black uppercase tracking-widest text-crimson">Aktivní režim</span>
@@ -1991,7 +2193,7 @@
         if (logged) {
           drwUser.innerHTML = `
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 geo-hex bg-crimson flex items-center justify-center text-xl">${escapeHtml(currentProfile.avatar)}</div>
+              <div class="w-10 h-10 geo-hex overflow-hidden bg-crimson flex items-center justify-center text-xl shrink-0">${renderAvatarInner(currentProfile.avatar, currentProfile.nickname)}</div>
               <div class="min-w-0">
                 <div class="text-sm font-black text-white truncate">${escapeHtml(currentProfile.nickname)}</div>
                 <div class="text-[10px] font-bold uppercase text-crimson">${reg.icon} ${reg.name} • ${currentProfile.bodyWeight} kg</div>
@@ -2002,6 +2204,9 @@
           drwActions.innerHTML = `
             <button type="button" onclick="window.toggleNavDrawer(false); window.navigateTo('workout')" class="w-full py-2.5 geo-btn bg-crimson text-white font-black text-[10px] uppercase tracking-wider">
               + Zahájit nový trénink
+            </button>
+            <button type="button" onclick="window.toggleNavDrawer(false); window.openShareProfileCardModal()" class="w-full py-2.5 geo-btn bg-white text-obsidian font-black text-[10px] uppercase tracking-wider">
+              🪪 Moje karta & QR kód
             </button>
             <button type="button" onclick="window.toggleNavDrawer(false); window.navigateTo('leaderboard')" class="w-full py-2.5 geo-btn bg-slateCard border border-steelLine text-white font-black text-[10px] uppercase tracking-wider">
               🏆 Otevřít žebříček (15 kategorií)
@@ -2103,7 +2308,7 @@
             <button type="button" onclick="window.openLeaderboardPillar('${pil.id}')" class="text-left bg-obsidian hover:bg-slateCard p-3.5 border border-steelLine hover:border-crimson geo-box-sm transition space-y-1.5">
               <span class="text-[10px] font-black uppercase tracking-wider text-crimson block">${pil.label}</span>
               <div class="flex items-center gap-2">
-                <span class="text-lg">${escapeHtml(leader?.avatar || '🦍')}</span>
+                <div class="w-7 h-7 geo-hex overflow-hidden bg-slateCard flex items-center justify-center text-sm shrink-0">${renderAvatarInner(leader?.avatar || '🦍', leader?.nickname || 'Lídr')}</div>
                 <span class="text-sm font-black text-white truncate">${escapeHtml(leader?.nickname || '—')}</span>
               </div>
               <div class="flex items-center justify-between pt-1 border-t border-steelLine/60">
@@ -2138,7 +2343,7 @@
         const dots = calcDotsScore(big3, bw);
         const totalTons = ((currentProfile.totalVolume || 0) / 1000).toFixed(1);
 
-        document.getElementById('ov-user-avatar').textContent = currentProfile.avatar;
+        document.getElementById('ov-user-avatar').innerHTML = renderAvatarInner(currentProfile.avatar, currentProfile.nickname);
         document.getElementById('ov-user-greeting').textContent = `Vítej zpět, ${currentProfile.nickname}`;
         document.getElementById('ov-user-tier-badge').textContent = `${(currentProfile.tier || 'Pokročilý').toUpperCase()} • ${getWeightClassLabel(bw)}`;
         document.getElementById('ov-user-regime-line').textContent = `Režim: ${reg.icon} ${reg.name} • Váha: ${bw} kg • Poměr síly: ${bwRatio}× BW`;
@@ -2359,21 +2564,21 @@
         podiumEl.classList.remove('hidden');
         podiumEl.innerHTML = `
           <button type="button" onclick="window.openAthleteModal('${u2.id}')" class="bg-obsidian hover:bg-slateCard border border-steelLine geo-box-sm p-2.5 text-center flex flex-col items-center transition">
-            <div class="w-10 h-10 geo-hex bg-zinc-700 flex items-center justify-center text-lg mb-1">${escapeHtml(u2.avatar)}</div>
+            <div class="w-10 h-10 geo-hex overflow-hidden bg-zinc-700 flex items-center justify-center text-lg mb-1">${renderAvatarInner(u2.avatar, u2.nickname)}</div>
             <span class="px-1.5 py-0.2 bg-zinc-300 text-obsidian text-[9px] font-black">#2 • ${getWeightClassLabel(u2.bodyWeight)}</span>
             <div class="text-[11px] font-black text-white truncate w-full mt-1">${escapeHtml(u2.nickname)}</div>
             <div class="font-sport text-xs font-bold text-zinc-300">${currentMetric.format(currentMetric.getValue(u2))}</div>
           </button>
 
           <button type="button" onclick="window.openAthleteModal('${u1.id}')" class="bg-slateCard hover:brightness-110 border-2 border-crimson geo-box-sm p-3 text-center flex flex-col items-center red-glow transition">
-            <div class="w-12 h-12 geo-hex bg-crimson flex items-center justify-center text-2xl mb-1">${escapeHtml(u1.avatar)}</div>
+            <div class="w-12 h-12 geo-hex overflow-hidden bg-crimson flex items-center justify-center text-2xl mb-1">${renderAvatarInner(u1.avatar, u1.nickname)}</div>
             <span class="px-2 py-0.2 bg-crimson text-white text-[9px] font-black">#1 • ${getWeightClassLabel(u1.bodyWeight)}</span>
             <div class="text-xs font-black text-white truncate w-full mt-1">${escapeHtml(u1.nickname)}</div>
             <div class="font-sport text-sm font-bold text-crimson">${currentMetric.format(currentMetric.getValue(u1))}</div>
           </button>
 
           <button type="button" onclick="window.openAthleteModal('${u3.id}')" class="bg-obsidian hover:bg-slateCard border border-steelLine geo-box-sm p-2.5 text-center flex flex-col items-center transition">
-            <div class="w-10 h-10 geo-hex bg-zinc-800 flex items-center justify-center text-lg mb-1">${escapeHtml(u3.avatar)}</div>
+            <div class="w-10 h-10 geo-hex overflow-hidden bg-zinc-800 flex items-center justify-center text-lg mb-1">${renderAvatarInner(u3.avatar, u3.nickname)}</div>
             <span class="px-1.5 py-0.2 bg-zinc-600 text-white text-[9px] font-black">#3 • ${getWeightClassLabel(u3.bodyWeight)}</span>
             <div class="text-[11px] font-black text-white truncate w-full mt-1">${escapeHtml(u3.nickname)}</div>
             <div class="font-sport text-xs font-bold text-zinc-300">${currentMetric.format(currentMetric.getValue(u3))}</div>
@@ -2398,7 +2603,7 @@
           <button type="button" onclick="window.openAthleteModal('${u.id}')" class="w-full text-left p-3 geo-box-sm ${u.isMe ? 'border-l-4 border-crimson bg-crimson/10 border-y border-r border-crimson/50' : 'border border-steelLine bg-obsidian hover:bg-slateCard'} transition flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-7 h-7 ${idx === 0 ? 'bg-crimson text-white' : 'bg-slateCard text-zinc-200'} font-sport text-xs font-bold flex items-center justify-center shrink-0">#${idx + 1}</span>
-              <span class="text-xl shrink-0">${escapeHtml(u.avatar)}</span>
+              <div class="w-8 h-8 geo-hex overflow-hidden bg-slateCard flex items-center justify-center text-base shrink-0">${renderAvatarInner(u.avatar, u.nickname)}</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs sm:text-sm font-black text-white truncate">${escapeHtml(u.nickname)}</span>
@@ -2421,13 +2626,16 @@
     }
 
     // ==================== 7. MODÁL: KARTA ATLETA & POROVNÁNÍ ====================
+    let inspectedAthleteObj = null;
+
     window.openAthleteModal = function(athleteId) {
       const allUsers = getAllAthletesList();
       const athlete = allUsers.find(u => u.id === athleteId);
       if (!athlete) return;
+      inspectedAthleteObj = athlete;
 
       const bw = Math.max(40, Number(athlete.bodyWeight) || 80);
-      document.getElementById('ath-modal-avatar').textContent = athlete.avatar || '🦍';
+      document.getElementById('ath-modal-avatar').innerHTML = renderAvatarInner(athlete.avatar || '🦍', athlete.nickname);
       document.getElementById('ath-modal-nickname').textContent = athlete.nickname;
       document.getElementById('ath-modal-tier').textContent = athlete.tier || 'Pokročilý';
       document.getElementById('ath-modal-sub').textContent = `Tělesná váha: ${bw} kg • Váhová třída: ${getWeightClassLabel(bw)}`;
@@ -3441,18 +3649,103 @@
       window.selectProfileAvatar(currentProfile.avatar);
     }
 
-    window.selectProfileAvatar = function(emoji) {
-      document.getElementById('prof-input-avatar').value = emoji;
+    window.selectProfileAvatar = function(avatarVal) {
+      const val = avatarVal || '🦍';
+      document.getElementById('prof-input-avatar').value = val;
+      const previewEl = document.getElementById('prof-avatar-preview');
+      if (previewEl) previewEl.innerHTML = renderAvatarInner(val, currentProfile.nickname);
+
+      const removeBtn = document.getElementById('prof-remove-photo-btn');
+      const isPhoto = isPhotoAvatar(val);
+      if (removeBtn) removeBtn.classList.toggle('hidden', !isPhoto);
+
       document.querySelectorAll('.prof-av-btn').forEach(btn => {
-        btn.className = btn.dataset.av === emoji
+        btn.className = (!isPhoto && btn.dataset.av === val)
           ? 'prof-av-btn py-2 geo-hex bg-crimson text-xl scale-105 transition'
           : 'prof-av-btn py-2 geo-hex bg-obsidian border border-steelLine text-xl transition';
       });
     };
 
+    window.handleProfilePhotoUpload = function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('VYBER PROSÍM OBRÁZEK (JPG / PNG / WEBP)!', 'red');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = async function() {
+          const encodeSquare = (size, quality) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - minSide) / 2);
+            const sy = Math.floor((img.height - minSide) / 2);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            return canvas.toDataURL('image/jpeg', quality);
+          };
+
+          let dataUrl = encodeSquare(160, 0.8);
+          if (dataUrl.length > 90000) {
+            dataUrl = encodeSquare(128, 0.65);
+          }
+
+          if (!isPhotoAvatar(currentProfile.avatar)) {
+            currentProfile.emojiFallback = currentProfile.avatar || '🦍';
+          }
+          currentProfile.avatar = dataUrl;
+          window.selectProfileAvatar(dataUrl);
+          renderNavigationMenus();
+          if (activePage === 'overview') renderOverviewPage();
+          if (activePage === 'leaderboard') renderLeaderboardPage();
+
+          if (isFirebaseReady && db && currentAuthUser) {
+            try {
+              await setDoc(doc(db, 'artifacts', appId, 'users', currentAuthUser.uid, 'profile', 'main'), { avatar: dataUrl, emojiFallback: currentProfile.emojiFallback || '🦍' }, { merge: true });
+              await syncPublicProfileToFirestore(currentProfile);
+            } catch (err) {}
+          } else {
+            saveDemoData();
+          }
+          showToast('PROFILOVÁ FOTKA NAHRÁNA A ULOŽENA!', 'white');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    window.removeCustomProfilePhoto = async function() {
+      const fallback = currentProfile.emojiFallback || '🦍';
+      currentProfile.avatar = fallback;
+      window.selectProfileAvatar(fallback);
+      renderNavigationMenus();
+      if (activePage === 'overview') renderOverviewPage();
+      if (activePage === 'leaderboard') renderLeaderboardPage();
+
+      if (isFirebaseReady && db && currentAuthUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentAuthUser.uid, 'profile', 'main'), { avatar: fallback }, { merge: true });
+          await syncPublicProfileToFirestore(currentProfile);
+        } catch (err) {}
+      } else {
+        saveDemoData();
+      }
+      showToast('FOTKA ODSTRANĚNA, OBNOVEN AVATAR.', 'white');
+    };
+
     window.saveProfileSettings = async function(e) {
       e.preventDefault();
-      currentProfile.avatar = document.getElementById('prof-input-avatar').value || '🦍';
+      const chosenAvatar = document.getElementById('prof-input-avatar').value || '🦍';
+      if (!isPhotoAvatar(chosenAvatar)) {
+        currentProfile.emojiFallback = chosenAvatar;
+      }
+      currentProfile.avatar = chosenAvatar;
       currentProfile.nickname = document.getElementById('prof-input-nickname').value.trim() || 'GymBro';
       currentProfile.bodyWeight = parseFloat(document.getElementById('prof-input-weight').value) || 80;
       currentProfile.regimeId = document.getElementById('prof-input-regime').value || 'bulking';
@@ -3519,7 +3812,13 @@
         const cred = await signInWithEmailAndPassword(auth, email, password);
         await onUserAuthenticated(cred.user);
       } catch (err) {
-        showAuthError('Nesprávný e-mail nebo heslo.');
+        if (err.code === 'auth/unauthorized-domain') {
+          showAuthError('Doména není povolená ve Firebase (Authentication → Settings → Authorized domains).');
+        } else if (err.code === 'auth/operation-not-allowed') {
+          showAuthError('Zapni přihlašování Email/Password ve Firebase Console → Authentication → Sign-in method.');
+        } else {
+          showAuthError('Nesprávný e-mail nebo heslo.');
+        }
       }
     };
 
@@ -3563,7 +3862,15 @@
         await onUserAuthenticated(cred.user);
         showToast(`VÍTEJ V BEGYMBRO, ${nickname.toUpperCase()}!`, 'white');
       } catch (err) {
-        showAuthError('Registrace se nezdařila. E-mail už může existovat nebo je heslo příliš krátké.');
+        if (err.code === 'auth/unauthorized-domain') {
+          showAuthError('Doména není povolená ve Firebase (Authentication → Settings → Authorized domains).');
+        } else if (err.code === 'auth/operation-not-allowed') {
+          showAuthError('Zapni přihlašování Email/Password ve Firebase Console → Authentication → Sign-in method.');
+        } else if (err.code === 'auth/email-already-in-use') {
+          showAuthError('Tento e-mail už má založený účet. Přepni nahoře na Přihlášení.');
+        } else {
+          showAuthError('Registrace se nezdařila. Zkontroluj e-mail a heslo (min. 6 znaků).');
+        }
       }
     };
 
@@ -3674,22 +3981,31 @@
       } catch (e) {}
     }
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAM2FugttiOWjkqyKn6H5ZWrkiExJckpLU",
+      authDomain: "begymbro-eb086.firebaseapp.com",
+      projectId: "begymbro-eb086",
+      storageBucket: "begymbro-eb086.firebasestorage.app",
+      messagingSenderId: "951298802393",
+      appId: "1:951298802393:web:d51502a75fc13a5b9074c8"
+    };
+
     function getFirebaseConfigObject() {
+      const saved = localStorage.getItem(STORAGE_KEYS.FB_CFG);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
           return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
         } catch (e) {}
       }
-      const saved = localStorage.getItem(STORAGE_KEYS.FB_CFG);
-      if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
-      }
-      return null;
+      return DEFAULT_FIREBASE_CONFIG;
     }
 
     window.openFirebaseConfigModal = function() {
-      const saved = localStorage.getItem(STORAGE_KEYS.FB_CFG);
-      if (saved) document.getElementById('fb-config-input').value = saved;
+      const cfg = getFirebaseConfigObject();
+      if (cfg) document.getElementById('fb-config-input').value = JSON.stringify(cfg, null, 2);
       document.getElementById('firebase-config-modal').classList.remove('hidden');
     };
 
@@ -3727,10 +4043,14 @@
         document.getElementById('top-conn-pill').textContent = 'ONLINE';
         document.getElementById('top-conn-pill').className = 'px-1.5 py-0.5 bg-crimson/20 border border-crimson text-[8px] font-black uppercase text-crimson';
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else if (!auth.currentUser) {
-          await signInAnonymously(auth);
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else if (!auth.currentUser) {
+            await signInAnonymously(auth);
+          }
+        } catch (anonErr) {
+          // Anonymní přihlášení je volitelné – Email/Password funguje nezávisle
         }
 
         const pubCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
@@ -3773,6 +4093,516 @@
       }
     }
 
+    // ==================== 13. SDÍLENÁ KARTA PROFILU, QR KÓD & EXPORT PNG ====================
+    let activeShareCardAthlete = null;
+    let activeShareCardUrl = '';
+
+    function encodeShareCardUrl(athlete) {
+      const prsObj = athlete.prs || {};
+      const extraPrs = Object.entries(prsObj)
+        .filter(([k, v]) => !['Bench Press', 'Dřep s činkou', 'Mrtvý tah'].includes(k) && Number(v) > 0)
+        .sort((a, b) => Number(b[1]) - Number(a[1]))
+        .slice(0, 2);
+
+      const payload = {
+        id: athlete.id || athlete.uid || '',
+        n: athlete.nickname || 'GymBro',
+        a: isPhotoAvatar(athlete.avatar) ? (athlete.emojiFallback || '🦍') : (athlete.avatar || '🦍'),
+        bw: Number(athlete.bodyWeight) || 80,
+        t: athlete.tier || 'Pokročilý',
+        r: athlete.regimeId || 'bulking',
+        v: Math.round(Number(athlete.totalVolume) || 0),
+        w: Number(athlete.totalWorkouts) || 0,
+        s: Number(athlete.streakDays) || 0,
+        sc: Number(athlete.avgScore) || 85,
+        pr: Number(athlete.prCount) || 0,
+        mp: Number(athlete.monthlyProgress) || 0,
+        b3: [
+          Number(prsObj['Bench Press']) || 0,
+          Number(prsObj['Dřep s činkou']) || 0,
+          Number(prsObj['Mrtvý tah']) || 0
+        ],
+        ex: extraPrs
+      };
+
+      const jsonStr = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+      const baseUrl = window.location.href.split('#')[0];
+      return `${baseUrl}#bro=${b64}`;
+    }
+
+    function decodeShareCardPayload(hashStr) {
+      try {
+        if (!hashStr || !hashStr.startsWith('#bro=')) return null;
+        let b64 = hashStr.slice(5).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const jsonStr = decodeURIComponent(escape(atob(b64)));
+        const p = JSON.parse(jsonStr);
+        const prs = {
+          'Bench Press': Number(p.b3?.[0]) || 0,
+          'Dřep s činkou': Number(p.b3?.[1]) || 0,
+          'Mrtvý tah': Number(p.b3?.[2]) || 0
+        };
+        if (Array.isArray(p.ex)) {
+          p.ex.forEach(([k, v]) => {
+            if (k && Number(v) > 0) prs[k] = Number(v);
+          });
+        }
+        return {
+          id: p.id || 'shared-bro',
+          nickname: p.n || 'GymBro',
+          avatar: p.a || '🦍',
+          bodyWeight: Number(p.bw) || 80,
+          tier: p.t || 'Pokročilý',
+          regimeId: p.r || 'bulking',
+          totalVolume: Number(p.v) || 0,
+          totalWorkouts: Number(p.w) || 0,
+          streakDays: Number(p.s) || 0,
+          avgScore: Number(p.sc) || 85,
+          prCount: Number(p.pr) || 0,
+          monthlyProgress: Number(p.mp) || 0,
+          prs
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function drawQrOnCanvas(canvasEl, text) {
+      if (!canvasEl) return;
+      const ctx = canvasEl.getContext('2d');
+      const size = canvasEl.width;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      if (typeof window.qrcode === 'function') {
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          const count = qr.getModuleCount();
+          const pad = 4;
+          const cellSize = (size - pad * 2) / count;
+          ctx.fillStyle = '#08080a';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(
+                  Math.floor(pad + c * cellSize),
+                  Math.floor(pad + r * cellSize),
+                  Math.ceil(cellSize),
+                  Math.ceil(cellSize)
+                );
+              }
+            }
+          }
+          return;
+        } catch (e) {}
+      }
+
+      ctx.fillStyle = '#08080a';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BEGYMBRO QR', size / 2, size / 2);
+    }
+
+    window.openShareCardForCurrentAthlete = function() {
+      if (!inspectedAthleteObj) return;
+      window.closeAthleteModal();
+      window.openShareProfileCardModal(inspectedAthleteObj);
+    };
+
+    window.openShareProfileCardModal = function(customAthlete = null) {
+      const myId = currentAuthUser ? currentAuthUser.uid : 'demo-user';
+      const athlete = customAthlete || { ...currentProfile, id: myId };
+      activeShareCardAthlete = athlete;
+
+      const bw = Math.max(40, Number(athlete.bodyWeight) || 80);
+      const big3 = getBig3Sum(athlete.prs);
+      const bwRatio = (big3 / bw).toFixed(2);
+      const dots = calcDotsScore(big3, bw);
+      const reg = REGIMES[athlete.regimeId] || REGIMES.bulking;
+
+      document.getElementById('scard-avatar').innerHTML = renderAvatarInner(athlete.avatar || '🦍', athlete.nickname);
+      document.getElementById('scard-tier').textContent = (athlete.tier || 'Pokročilý').toUpperCase();
+      document.getElementById('scard-nickname').textContent = athlete.nickname || 'GymBro';
+      document.getElementById('scard-meta').textContent = `${bw} kg • ${getWeightClassLabel(bw)} • ${reg.icon} ${reg.name}`;
+
+      document.getElementById('scard-big3').textContent = `${big3} kg`;
+      document.getElementById('scard-bwratio').textContent = `${bwRatio}×`;
+      document.getElementById('scard-dots').textContent = `${dots} b.`;
+
+      // Nejlepší výkony (Big 3 + případné další top PRs)
+      const prs = athlete.prs || {};
+      const prItems = [
+        { name: 'Bench Press', val: Number(prs['Bench Press']) || 0 },
+        { name: 'Dřep s činkou', val: Number(prs['Dřep s činkou']) || 0 },
+        { name: 'Mrtvý tah', val: Number(prs['Mrtvý tah']) || 0 }
+      ];
+      const extraPrs = Object.entries(prs)
+        .filter(([k, v]) => !['Bench Press', 'Dřep s činkou', 'Mrtvý tah'].includes(k) && Number(v) > 0)
+        .sort((a, b) => Number(b[1]) - Number(a[1]))
+        .slice(0, 3);
+      extraPrs.forEach(([k, v]) => prItems.push({ name: k, val: Number(v) }));
+
+      document.getElementById('scard-prs-grid').innerHTML = prItems.map(item => `
+        <div class="bg-graphite px-2.5 py-2 border border-steelLine geo-box-sm">
+          <span class="block text-[9px] font-bold uppercase text-zinc-400 truncate">${escapeHtml(item.name)}</span>
+          <span class="font-sport text-sm font-bold ${item.val > 0 ? 'text-white' : 'text-zinc-500'}">${item.val > 0 ? item.val + ' kg' : '—'}</span>
+        </div>
+      `).join('');
+
+      const allUsers = getAllAthletesList();
+      const bwMetric = LEADERBOARD_PILLARS.strength.metrics[0];
+      const rank = getUserRankInMetric(allUsers, athlete.id, bwMetric);
+
+      document.getElementById('scard-volume').textContent = `${((Number(athlete.totalVolume) || 0) / 1000).toFixed(1)} t`;
+      document.getElementById('scard-workouts').textContent = `${Number(athlete.totalWorkouts) || 0}`;
+      document.getElementById('scard-streak').textContent = `${Number(athlete.streakDays) || 0} d`;
+      document.getElementById('scard-rank').textContent = `#${rank}`;
+
+      const badges = getAthleteBadges(athlete).slice(0, 3);
+      document.getElementById('scard-badges').innerHTML = badges.map(b => `
+        <span class="px-2 py-0.5 bg-graphite border border-steelLine text-[9px] font-black text-zinc-200">${b.label}</span>
+      `).join('');
+
+      activeShareCardUrl = encodeShareCardUrl(athlete);
+      document.getElementById('share-card-url-input').value = activeShareCardUrl;
+      drawQrOnCanvas(document.getElementById('share-card-qr-canvas'), activeShareCardUrl);
+
+      document.getElementById('share-profile-card-modal').classList.remove('hidden');
+    };
+
+    window.closeShareProfileCardModal = function() {
+      document.getElementById('share-profile-card-modal').classList.add('hidden');
+    };
+
+    window.copyProfileShareLink = async function() {
+      if (!activeShareCardUrl) return;
+      try {
+        await navigator.clipboard.writeText(activeShareCardUrl);
+        showToast('ODKAZ NA KARTU ZKOPÍROVÁN DO SCHRÁNKY!', 'white');
+      } catch (e) {
+        const inp = document.getElementById('share-card-url-input');
+        if (inp) {
+          inp.select();
+          document.execCommand('copy');
+          showToast('ODKAZ NA KARTU ZKOPÍROVÁN!', 'white');
+        }
+      }
+    };
+
+    window.shareProfileCardNative = async function() {
+      if (!activeShareCardUrl || !activeShareCardAthlete) return;
+      const bw = Math.max(40, Number(activeShareCardAthlete.bodyWeight) || 80);
+      const big3 = getBig3Sum(activeShareCardAthlete.prs);
+      const bwRatio = (big3 / bw).toFixed(2);
+      const shareText = `Mrkni na moji silovou kartu v BeGymBro! (${activeShareCardAthlete.nickname} • Big 3: ${big3} kg • ${bwRatio}× BW)`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `BeGymBro | ${activeShareCardAthlete.nickname}`,
+            text: shareText,
+            url: activeShareCardUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await window.copyProfileShareLink();
+    };
+
+    window.downloadProfileCardPng = async function() {
+      const athlete = activeShareCardAthlete;
+      if (!athlete) return;
+
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Pozadí
+      ctx.fillStyle = '#08080a';
+      ctx.fillRect(0, 0, W, H);
+
+      // Diagonální linky na pozadí
+      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+      ctx.lineWidth = 2;
+      for (let i = -H; i < W + H; i += 36) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + H, H);
+        ctx.stroke();
+      }
+
+      // Hlavní geometrický rámeček karty
+      ctx.fillStyle = '#121317';
+      ctx.strokeStyle = '#ef233c';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(48, 48);
+      ctx.lineTo(W - 96, 48);
+      ctx.lineTo(W - 48, 96);
+      ctx.lineTo(W - 48, H - 48);
+      ctx.lineTo(96, H - 48);
+      ctx.lineTo(48, H - 96);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Červený rohový akcent vpravo nahoře
+      ctx.fillStyle = '#ef233c';
+      ctx.beginPath();
+      ctx.moveTo(W - 96, 48);
+      ctx.lineTo(W - 48, 48);
+      ctx.lineTo(W - 48, 96);
+      ctx.closePath();
+      ctx.fill();
+
+      // Brand hlavička
+      ctx.fillStyle = '#ef233c';
+      ctx.font = '900 32px Inter, sans-serif';
+      ctx.fillText('BEGYMBRO', 92, 118);
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '700 22px Inter, sans-serif';
+      ctx.fillText('OFFICIAL ATHLETE PERFORMANCE CARD', 292, 118);
+
+      // Šestiúhelníkový avatar (fotka nebo emoji)
+      const cx = 195;
+      const cy = 265;
+      const rad = 96;
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 2;
+        const px = cx + rad * Math.cos(angle);
+        const py = cy + rad * Math.sin(angle);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#ef233c';
+      ctx.fill();
+      ctx.clip();
+
+      if (isPhotoAvatar(athlete.avatar)) {
+        await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, cx - rad, cy - rad, rad * 2, rad * 2);
+            resolve();
+          };
+          img.onerror = resolve;
+          img.src = athlete.avatar;
+        });
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '88px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(athlete.avatar || '🦍', cx, cy + 6);
+      }
+      ctx.restore();
+
+      // Jméno a divize atleta
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      const bw = Math.max(40, Number(athlete.bodyWeight) || 80);
+      const reg = REGIMES[athlete.regimeId] || REGIMES.bulking;
+
+      ctx.fillStyle = '#ef233c';
+      ctx.fillRect(325, 185, 210, 36);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 20px Inter, sans-serif';
+      ctx.fillText((athlete.tier || 'POKROČILÝ').toUpperCase(), 340, 210);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 54px Inter, sans-serif';
+      ctx.fillText((athlete.nickname || 'GymBro').slice(0, 18), 325, 282);
+
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '700 25px Inter, sans-serif';
+      ctx.fillText(`${bw} kg  •  ${getWeightClassLabel(bw)}  •  ${reg.name}`, 325, 326);
+
+      // 3 hlavní karty: Big 3, xBW, DOTS
+      const big3 = getBig3Sum(athlete.prs);
+      const bwRatio = (big3 / bw).toFixed(2);
+      const dots = calcDotsScore(big3, bw);
+
+      const heroStats = [
+        { label: 'BIG 3 TOTAL', val: `${big3} kg`, accent: false },
+        { label: 'POMĚR K VÁZE', val: `${bwRatio}× BW`, accent: true },
+        { label: 'DOTS INDEX', val: `${dots} b.`, accent: false }
+      ];
+
+      heroStats.forEach((st, i) => {
+        const bx = 92 + i * 305;
+        const by = 400;
+        const bwBox = 286;
+        const bhBox = 148;
+        ctx.fillStyle = '#08080a';
+        ctx.strokeStyle = st.accent ? '#ef233c' : '#2b2e38';
+        ctx.lineWidth = st.accent ? 4 : 2;
+        ctx.fillRect(bx, by, bwBox, bhBox);
+        ctx.strokeRect(bx, by, bwBox, bhBox);
+
+        ctx.fillStyle = st.accent ? '#ef233c' : '#a1a1aa';
+        ctx.font = '800 20px Inter, sans-serif';
+        ctx.fillText(st.label, bx + 24, by + 46);
+
+        ctx.fillStyle = st.accent ? '#ef233c' : '#ffffff';
+        ctx.font = '900 46px Inter, sans-serif';
+        ctx.fillText(st.val, bx + 24, by + 112);
+      });
+
+      // Sekce: Nejlepší výkony (PRs)
+      ctx.fillStyle = '#ef233c';
+      ctx.font = '900 24px Inter, sans-serif';
+      ctx.fillText('NEJLEPŠÍ VÝKONY & OSOBNÍ REKORDY', 92, 615);
+
+      const prs = athlete.prs || {};
+      const prRows = [
+        { label: 'BENCH PRESS', val: `${Number(prs['Bench Press']) || 0} kg` },
+        { label: 'DŘEP S ČINKOU', val: `${Number(prs['Dřep s činkou']) || 0} kg` },
+        { label: 'MRTVÝ TAH', val: `${Number(prs['Mrtvý tah']) || 0} kg` }
+      ];
+      prRows.forEach((pr, i) => {
+        const px = 92 + i * 305;
+        const py = 640;
+        ctx.fillStyle = '#1a1c22';
+        ctx.fillRect(px, py, 286, 126);
+        ctx.fillStyle = '#ef233c';
+        ctx.fillRect(px, py, 8, 126);
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '800 19px Inter, sans-serif';
+        ctx.fillText(pr.label, px + 24, py + 44);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 42px Inter, sans-serif';
+        ctx.fillText(pr.val, px + 24, py + 98);
+      });
+
+      // Kariérní statistiky
+      const allUsers = getAllAthletesList();
+      const rank = getUserRankInMetric(allUsers, athlete.id, LEADERBOARD_PILLARS.strength.metrics[0]);
+      const careerRows = [
+        { label: 'CELKOVÁ TONÁŽ', val: `${((Number(athlete.totalVolume) || 0) / 1000).toFixed(1)} t` },
+        { label: 'TRÉNINKY / STREAK', val: `${Number(athlete.totalWorkouts) || 0} tr. / ${Number(athlete.streakDays) || 0} d` },
+        { label: 'POŘADÍ V KOMUNITĚ', val: `#${rank} v ×BW` }
+      ];
+      careerRows.forEach((cr, i) => {
+        const cxBox = 92 + i * 305;
+        const cyBox = 795;
+        ctx.fillStyle = '#08080a';
+        ctx.strokeStyle = '#2b2e38';
+        ctx.lineWidth = 2;
+        ctx.fillRect(cxBox, cyBox, 286, 110);
+        ctx.strokeRect(cxBox, cyBox, 286, 110);
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillText(cr.label, cxBox + 20, cyBox + 38);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 30px Inter, sans-serif';
+        ctx.fillText(cr.val, cxBox + 20, cyBox + 84);
+      });
+
+      // Odznaky
+      const badges = getAthleteBadges(athlete).slice(0, 3);
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '800 20px Inter, sans-serif';
+      ctx.fillText('ZÍSKANÉ ODZNAKY:', 92, 965);
+      badges.forEach((b, idx) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 24px Inter, sans-serif';
+        ctx.fillText(b.label, 92, 1012 + idx * 42);
+      });
+
+      // Spodní QR kód vpravo dole pro okamžité naskenování
+      const qrBoxSize = 220;
+      const qrX = W - 92 - qrBoxSize;
+      const qrY = H - 92 - qrBoxSize - 28;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(qrX - 14, qrY - 14, qrBoxSize + 28, qrBoxSize + 56);
+
+      const tempQrCanvas = document.createElement('canvas');
+      tempQrCanvas.width = qrBoxSize;
+      tempQrCanvas.height = qrBoxSize;
+      drawQrOnCanvas(tempQrCanvas, activeShareCardUrl);
+      ctx.drawImage(tempQrCanvas, qrX, qrY, qrBoxSize, qrBoxSize);
+
+      ctx.fillStyle = '#08080a';
+      ctx.font = '900 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NASKENUJ PRO PROFIL', qrX + qrBoxSize / 2, qrY + qrBoxSize + 28);
+
+      // Export souboru
+      const safeName = (athlete.nickname || 'GymBro').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const link = document.createElement('a');
+      link.download = `BeGymBro-Karta-${safeName}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('KARTA PROFILU STAŽENA JAKO OBRÁZEK PNG!', 'white');
+    };
+
+    function renderSharedCardViewer(sharedAthlete) {
+      if (!sharedAthlete) return;
+      const liveMatch = publicLeaderboardData.find(u => u.id === sharedAthlete.id);
+      const athlete = liveMatch ? { ...sharedAthlete, ...liveMatch } : sharedAthlete;
+
+      const bw = Math.max(40, Number(athlete.bodyWeight) || 80);
+      const big3 = getBig3Sum(athlete.prs);
+      const bwRatio = (big3 / bw).toFixed(2);
+      const dots = calcDotsScore(big3, bw);
+      const reg = REGIMES[athlete.regimeId] || REGIMES.bulking;
+
+      document.getElementById('sview-avatar').innerHTML = renderAvatarInner(athlete.avatar || '🦍', athlete.nickname);
+      document.getElementById('sview-nickname').textContent = athlete.nickname;
+      document.getElementById('sview-sub').textContent = `Váha: ${bw} kg (${getWeightClassLabel(bw)}) • ${athlete.tier || 'Pokročilý'} • ${reg.icon} ${reg.name}`;
+      document.getElementById('sview-big3').textContent = `${big3} kg`;
+      document.getElementById('sview-bwratio').textContent = `${bwRatio}×`;
+      document.getElementById('sview-dots').textContent = `${dots} b.`;
+
+      const rows = [
+        { label: 'Bench Press PR', val: `${Number(athlete.prs?.['Bench Press']) || 0} kg` },
+        { label: 'Dřep s činkou PR', val: `${Number(athlete.prs?.['Dřep s činkou']) || 0} kg` },
+        { label: 'Mrtvý tah PR', val: `${Number(athlete.prs?.['Mrtvý tah']) || 0} kg` },
+        { label: 'Celková nazvedaná tonáž', val: `${((Number(athlete.totalVolume) || 0) / 1000).toFixed(1)} t` },
+        { label: 'Odjeté tréninky & Streak', val: `${Number(athlete.totalWorkouts) || 0} tréninků • ${Number(athlete.streakDays) || 0} dní` },
+        { label: 'Průměrné skóre kvality', val: `${Number(athlete.avgScore) || 85} / 100 b.` }
+      ];
+
+      document.getElementById('sview-prs-list').innerHTML = rows.map(r => `
+        <div class="flex items-center justify-between bg-obsidian px-3 py-2 border border-steelLine text-xs">
+          <span class="font-bold text-zinc-300">${r.label}</span>
+          <span class="font-sport font-bold text-white">${r.val}</span>
+        </div>
+      `).join('');
+
+      const badges = getAthleteBadges(athlete);
+      document.getElementById('sview-badges').innerHTML = badges.map(b => `
+        <span class="px-2.5 py-1 bg-obsidian border border-crimson/50 text-[10px] font-black text-white">${b.label}</span>
+      `).join('');
+
+      document.getElementById('shared-card-viewer-modal').classList.remove('hidden');
+    }
+
+    window.closeSharedCardViewer = function() {
+      document.getElementById('shared-card-viewer-modal').classList.add('hidden');
+      if (window.location.hash.startsWith('#bro=')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    };
+
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         const rawTpl = localStorage.getItem(STORAGE_KEYS.CUSTOM_TPL);
@@ -3782,9 +4612,18 @@
       initResizeObservers();
       window.navigateTo('overview');
 
+      const initialHash = window.location.hash;
+      const sharedCardFromUrl = decodeShareCardPayload(initialHash);
+      if (sharedCardFromUrl) {
+        renderSharedCardViewer(sharedCardFromUrl);
+      }
+
       const cfg = getFirebaseConfigObject();
       if (cfg) {
         await initFirebaseOnline(cfg);
+        if (sharedCardFromUrl) {
+          renderSharedCardViewer(sharedCardFromUrl);
+        }
       }
     });
   </script>
