@@ -1614,128 +1614,8 @@
       recomp: { id: 'recomp', name: 'REKOMPOZICE', icon: '⚖️', restSeconds: 90, desc: 'Vyvážený silový a hypertrofický rozvoj.' }
     };
 
-    // Realistická komunita cvičenců pokrývající různé váhové třídy, úrovně a silné stránky
-    const SEED_PUBLIC_USERS = [
-      {
-        id: 'seed-1',
-        nickname: 'Šimon_Feather',
-        avatar: '⚡',
-        bodyWeight: 69,
-        tier: 'Elita',
-        regimeId: 'strength',
-        totalVolume: 31200,
-        totalWorkouts: 29,
-        totalMinutes: 1480,
-        totalSets: 412,
-        streakDays: 21,
-        avgScore: 92,
-        prCount: 14,
-        monthlyProgress: 8.4,
-        prs: { 'Bench Press': 115, 'Dřep s činkou': 155, 'Mrtvý tah': 185 } // 455 kg / 69 kg = 6.59x BW!
-      },
-      {
-        id: 'seed-2',
-        nickname: 'Kuba_Tank',
-        avatar: '🏋️',
-        bodyWeight: 98,
-        tier: 'Elita',
-        regimeId: 'strength',
-        totalVolume: 54800,
-        totalWorkouts: 36,
-        totalMinutes: 2160,
-        totalSets: 530,
-        streakDays: 14,
-        avgScore: 90,
-        prCount: 16,
-        monthlyProgress: 5.2,
-        prs: { 'Bench Press': 150, 'Dřep s činkou': 195, 'Mrtvý tah': 235 } // 580 kg Big 3
-      },
-      {
-        id: 'seed-3',
-        nickname: 'David_Disciplína',
-        avatar: '🔥',
-        bodyWeight: 82,
-        tier: 'Pokročilý',
-        regimeId: 'recomp',
-        totalVolume: 38900,
-        totalWorkouts: 42,
-        totalMinutes: 2290,
-        totalSets: 588,
-        streakDays: 34,
-        avgScore: 95,
-        prCount: 11,
-        monthlyProgress: 9.6,
-        prs: { 'Bench Press': 120, 'Dřep s činkou': 150, 'Mrtvý tah': 185 }
-      },
-      {
-        id: 'seed-4',
-        nickname: 'Marek_IronCZ',
-        avatar: '🦁',
-        bodyWeight: 92,
-        tier: 'Elita',
-        regimeId: 'bulking',
-        totalVolume: 44100,
-        totalWorkouts: 31,
-        totalMinutes: 1790,
-        totalSets: 465,
-        streakDays: 11,
-        avgScore: 88,
-        prCount: 13,
-        monthlyProgress: 6.1,
-        prs: { 'Bench Press': 135, 'Dřep s činkou': 172.5, 'Mrtvý tah': 210 }
-      },
-      {
-        id: 'seed-5',
-        nickname: 'Filip_Rookie',
-        avatar: '💪',
-        bodyWeight: 73,
-        tier: 'Nováček',
-        regimeId: 'bulking',
-        totalVolume: 14800,
-        totalWorkouts: 14,
-        totalMinutes: 690,
-        totalSets: 185,
-        streakDays: 9,
-        avgScore: 86,
-        prCount: 9,
-        monthlyProgress: 16.4,
-        prs: { 'Bench Press': 82.5, 'Dřep s činkou': 105, 'Mrtvý tah': 130 }
-      },
-      {
-        id: 'seed-6',
-        nickname: 'Tomáš_Železo',
-        avatar: '🦍',
-        bodyWeight: 86,
-        tier: 'Pokročilý',
-        regimeId: 'cutting',
-        totalVolume: 28700,
-        totalWorkouts: 24,
-        totalMinutes: 1240,
-        totalSets: 340,
-        streakDays: 16,
-        avgScore: 89,
-        prCount: 10,
-        monthlyProgress: 7.3,
-        prs: { 'Bench Press': 117.5, 'Dřep s činkou': 150, 'Mrtvý tah': 187.5 }
-      },
-      {
-        id: 'seed-7',
-        nickname: 'Ondra_Start',
-        avatar: '⚡',
-        bodyWeight: 78,
-        tier: 'Nováček',
-        regimeId: 'fatloss',
-        totalVolume: 10400,
-        totalWorkouts: 11,
-        totalMinutes: 510,
-        totalSets: 142,
-        streakDays: 7,
-        avgScore: 83,
-        prCount: 6,
-        monthlyProgress: 13.8,
-        prs: { 'Bench Press': 75, 'Dřep s činkou': 95, 'Mrtvý tah': 115 }
-      }
-    ];
+      // Prázdné výchozí pole — zobrazují se pouze skuteční registrovaní uživatelé z Firebase
+    const SEED_PUBLIC_USERS = [];
 
     // ==================== 2. STAV APLIKACE ====================
     const STORAGE_KEYS = {
@@ -2321,7 +2201,10 @@
 
         // TOP 5 podle poměru k váze (×BW)
         const top5El = document.getElementById('guest-top5-simple-list');
-        top5El.innerHTML = sortedByBw.slice(0, 5).map((u, idx) => `
+        if (sortedByBw.length === 0) {
+          top5El.innerHTML = `<div class="col-span-full text-center py-4 bg-obsidian border border-steelLine geo-box-sm text-xs font-bold uppercase text-zinc-400">Zatím tu nejsou žádní registrovaní cvičenci — zaregistruj se a buď první!</div>`;
+        } else {
+          top5El.innerHTML = sortedByBw.slice(0, 5).map((u, idx) => `
           <div class="bg-obsidian p-3 border ${idx === 0 ? 'border-crimson' : 'border-steelLine'} geo-box-sm flex items-center justify-between sm:flex-col sm:items-start gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-1.5 py-0.5 ${idx === 0 ? 'bg-crimson text-white' : 'bg-slateCard text-zinc-300'} font-sport text-[10px] font-bold">#${idx + 1}</span>
@@ -2332,6 +2215,7 @@
             </div>
           </div>
         `).join('');
+        }
       } else {
         guestView.classList.add('hidden');
         userView.classList.remove('hidden');
@@ -4060,8 +3944,7 @@
           (snap) => {
             const liveUsers = [];
             snap.forEach(d => liveUsers.push({ id: d.id, ...d.data() }));
-            const liveIds = new Set(liveUsers.map(u => u.id));
-            publicLeaderboardData = [...liveUsers, ...SEED_PUBLIC_USERS.filter(s => !liveIds.has(s.id))];
+            publicLeaderboardData = liveUsers;
             if (activePage === 'overview') renderOverviewPage();
             if (activePage === 'leaderboard') renderLeaderboardPage();
           },
